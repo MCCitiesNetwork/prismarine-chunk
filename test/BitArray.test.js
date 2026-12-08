@@ -193,3 +193,38 @@ Object.entries(bitarrays).forEach(([name, BitArray]) => {
     })
   })
 })
+
+// 26.3+ light masks are java.util.BitSet.toByteArray(): bit i lives in bit (i % 8)
+// of byte (i / 8), and trailing zero bytes are not sent.
+describe('BitArrayNoSpan byte arrays (java.util.BitSet layout)', () => {
+  const BitArray = BitArrayNoSpan
+
+  it('reads bit i from bit (i % 8) of byte (i / 8)', () => {
+    const bitArray = BitArray.fromByteArray([0x01, 0x02, 0x00, 0x82, 0x00, 0x00, 0x00, 0x00, 0x01], 1)
+    const set = []
+    for (let i = 0; i < bitArray.capacity; i++) if (bitArray.get(i)) set.push(i)
+    assert.deepStrictEqual(set, [0, 9, 25, 31, 64])
+  })
+
+  it('writes the bytes java.util.BitSet.toByteArray() writes', () => {
+    const bitArray = new BitArray({ bitsPerValue: 1, capacity: 128 })
+    for (const i of [0, 9, 25, 31, 64]) bitArray.set(i, 1)
+    assert.deepStrictEqual(bitArray.toByteArray(), [0x01, 0x02, 0x00, 0x82, 0x00, 0x00, 0x00, 0x00, 0x01])
+  })
+
+  it('writes an empty array for an empty set', () => {
+    assert.deepStrictEqual(new BitArray({ bitsPerValue: 1, capacity: 26 }).toByteArray(), [])
+  })
+
+  it('reads an empty array as an empty set', () => {
+    const bitArray = BitArray.fromByteArray([], 1)
+    assert.strictEqual(bitArray.get(0), 0)
+  })
+
+  it('round-trips through a byte array', () => {
+    const bitArray = new BitArray({ bitsPerValue: 1, capacity: 26 })
+    for (const i of [1, 2, 7, 8, 15, 16, 24, 25]) bitArray.set(i, 1)
+    const copy = BitArray.fromByteArray(bitArray.toByteArray(), 1)
+    for (let i = 0; i < 26; i++) assert.strictEqual(copy.get(i), bitArray.get(i), `bit ${i}`)
+  })
+})

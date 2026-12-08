@@ -75,6 +75,30 @@ class BitArray {
     return bitArray
   }
 
+  // java.util.BitSet.toByteArray(): bit i in bit (i % 8) of byte (i / 8), trailing zero bytes dropped.
+  // Only meaningful with bitsPerValue 1.
+  toByteArray () {
+    const bytes = []
+    for (let i = 0; i < this.data.length * 4; i++) {
+      bytes.push((this.data[i >> 2] >>> ((i & 3) * 8)) & 0xff)
+    }
+    let end = bytes.length
+    while (end > 0 && bytes[end - 1] === 0) end--
+    return bytes.slice(0, end)
+  }
+
+  // Inverse of toByteArray (java.util.BitSet.valueOf(byte[])).
+  static fromByteArray (bytes, bitsPerValue) {
+    const bitArray = new BitArray({
+      capacity: Math.floor(8 / bitsPerValue) * bytes.length,
+      bitsPerValue
+    })
+    for (let i = 0; i < bytes.length; i++) {
+      bitArray.data[i >> 2] |= (bytes[i] & 0xff) << ((i & 3) * 8)
+    }
+    return bitArray
+  }
+
   static or (a, b) {
     const long = a.data.length > b.data.length ? a.data : b.data
     const short = a.data.length > b.data.length ? b.data : a.data

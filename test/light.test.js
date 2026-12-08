@@ -107,5 +107,26 @@ for (const version of pcVersions) {
         }
       })
     }
+
+    if (registry.version['>=']('1.18')) {
+      it('light masks use the wire encoding of this version', () => {
+        const column = new ChunkColumn()
+        fill(column)
+        const d = column.dumpLight()
+        // light sections start one section below the world: blocks y 0..15 are in this one
+        const section = ((0 - column.minY) >> 4) + 1
+        let expected
+        if (registry.version['>=']('26.3')) {
+          // java.util.BitSet.toByteArray(), trailing zero bytes dropped
+          expected = new Array((section >> 3) + 1).fill(0)
+          expected[section >> 3] = 1 << (section & 7)
+        } else {
+          // java.util.BitSet.toLongArray() as [MSB, LSB] pairs
+          expected = [[0, 1 << section]]
+        }
+        assert.deepStrictEqual(d.skyLightMask, expected)
+        assert.deepStrictEqual(d.blockLightMask, expected)
+      })
+    }
   })
 }
