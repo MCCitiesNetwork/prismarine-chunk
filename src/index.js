@@ -19,7 +19,8 @@ const chunkImplementations = {
     '1.20': () => require('./pc/1.18/chunk'),
     1.21: () => require('./pc/1.18/chunk'),
     26.1: () => require('./pc/1.18/chunk'),
-    26.3: () => require('./pc/1.18/chunk')
+    26.3: () => require('./pc/1.18/chunk'),
+    26.4: () => require('./pc/1.18/chunk')
   },
   bedrock: {
     0.14: () => require('./bedrock/0.14/chunk'),

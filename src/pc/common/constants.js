@@ -33,6 +33,9 @@ const MIN_BITS_PER_BIOME = 1
 
 const MAX_BITS_PER_BIOME = 3
 
+// 26.4+ stores a biome per block, with local palettes of up to 8 bits
+const MAX_BITS_PER_BIOME_PER_BLOCK = 8
+
 const GLOBAL_BITS_PER_BIOME = 6
 
 module.exports = {
@@ -48,5 +51,6 @@ module.exports = {
   BIOME_SECTION_VOLUME,
   MIN_BITS_PER_BIOME,
   MAX_BITS_PER_BIOME,
+  MAX_BITS_PER_BIOME_PER_BLOCK,
   GLOBAL_BITS_PER_BIOME
 }
